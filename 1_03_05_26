@@ -1,0 +1,49 @@
+def total_salary(path: str) -> tuple:
+    total = 0
+    count = 0
+    
+    try:
+        with open(path, 'r', encoding='utf-8') as file:
+            for line in file:
+                clean_line = line.strip()
+                if not clean_line:
+                    continue
+                parts = clean_line.split(',')
+                
+                if len(parts) == 2:
+                    name, salary = parts
+                    total += int(salary)
+                    count += 1
+                else:
+                    print(f"Попередження: Рядок '{clean_line}' має неправильний формат і був пропущений.")
+                    
+    except FileNotFoundError:
+        print(f"Помилка: Файл за шляхом '{path}' не знайдено.")
+        return 0, 0
+    except ValueError:
+        print("Помилка: У файлі містяться пошкоджені дані (зарплата не є числом).")
+        return 0, 0
+    except Exception as e:
+        print(f"Сталася непередбачена помилка: {e}")
+        return 0, 0
+
+    if count == 0:
+        return 0, 0
+
+    average = total / count
+    
+    if average.is_integer():
+        average = int(average)
+        
+    return total, average
+
+if __name__ == "__main__":
+
+    test_file_path = "salary_file.txt"
+    with open(test_file_path, "w", encoding="utf-8") as f:
+        f.write("Alex Korp,3000\n")
+        f.write("Nikita Borisenko,2000\n")
+        f.write("Sitarama Raju,1000\n")
+
+    total, average = total_salary(test_file_path)
+    print(f"Загальна сума заробітної плати: {total}, Середня заробітна плата: {average}")
